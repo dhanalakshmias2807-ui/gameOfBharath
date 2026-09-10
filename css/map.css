@@ -1,0 +1,432 @@
+/* ==========================================================================
+   INDIA ACCURATE POLITICAL SVG MAP STYLES
+   ========================================================================== */
+.map-screen-wrapper {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 10;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.map-screen-container {
+    width: 100%;
+    max-width: 1200px;
+    height: 92vh;
+    padding: 16px 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.map-header { text-align: center; margin-bottom: 18px; }
+.map-header-title {
+    font-family: var(--font-display);
+    font-size: 2.1rem;
+    background: linear-gradient(135deg, #fff 0%, #ffd700 50%, #e6c670 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: 3px;
+    margin-bottom: 4px;
+}
+.map-header-desc { font-size: 0.9rem; color: var(--text-muted); letter-spacing: 1px; }
+
+.map-body-layout {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 28px;
+    width: 100%;
+    height: calc(100% - 80px);
+    align-items: center;
+}
+
+/* Accurate Indian Vector Political Map Glass Canvas Container */
+.map-visual-box {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: 20px;
+    backdrop-filter: blur(20px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 24px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+    overflow: hidden;
+}
+
+.india-vector-map {
+    width: 95%;
+    height: 95%;
+    filter: drop-shadow(0 0 20px rgba(212, 175, 55, 0.25));
+}
+
+.state-path {
+    transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    stroke-linejoin: round;
+    stroke-linecap: round;
+}
+
+/* Active Unlocked States (Karnataka & Punjab) */
+.state-path.active-state {
+    fill: rgba(230, 198, 112, 0.28);
+    stroke: #ffd700;
+    stroke-width: 2.2;
+    cursor: pointer;
+    filter: drop-shadow(0 0 10px rgba(255, 215, 0, 0.4));
+}
+
+.state-path.active-state:hover {
+    fill: rgba(255, 215, 0, 0.55);
+    stroke: #ffffff;
+    stroke-width: 3;
+    filter: drop-shadow(0 0 22px var(--gold-bright)) drop-shadow(0 0 35px var(--amber-warm));
+    transform: scale(1.015);
+    transform-origin: center center;
+}
+
+/* Visually Disabled / Locked States */
+.state-path.disabled-state {
+    fill: rgba(20, 12, 26, 0.72);
+    stroke: rgba(140, 120, 130, 0.25);
+    stroke-width: 1.2;
+    cursor: not-allowed;
+}
+
+.state-path.disabled-state:hover {
+    fill: rgba(35, 18, 38, 0.85);
+    stroke: rgba(255, 100, 100, 0.4);
+}
+
+/* Animated Glowing Pulse Pins for Active States */
+.active-state-marker {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+    z-index: 20;
+    pointer-events: auto;
+}
+
+.marker-pulse-ring {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #ffd700 0%, #b88a28 100%);
+    border: 2px solid #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 20px var(--gold-bright), 0 0 35px var(--amber-glow);
+    animation: ringGlowPulse 1.8s ease-in-out infinite alternate;
+    font-size: 1.1rem;
+}
+
+@keyframes ringGlowPulse {
+    0% { transform: scale(0.92); box-shadow: 0 0 12px var(--gold-bright); }
+    100% { transform: scale(1.1); box-shadow: 0 0 30px var(--gold-bright), 0 0 50px var(--amber-glow); }
+}
+
+.marker-label {
+    margin-top: 6px;
+    font-family: var(--font-title);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    padding: 4px 12px;
+    border-radius: 14px;
+    background: rgba(12, 5, 18, 0.9);
+    border: 1px solid var(--gold-bright);
+    color: var(--gold-bright);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.8);
+    white-space: nowrap;
+}
+
+/* Dynamic Map Cursor Tooltip */
+.map-cursor-tooltip {
+    position: fixed;
+    z-index: 100;
+    background: rgba(15, 7, 22, 0.92);
+    border: 1px solid var(--gold-primary);
+    border-radius: 8px;
+    padding: 6px 14px;
+    font-family: var(--font-title);
+    font-size: 0.78rem;
+    letter-spacing: 1px;
+    color: var(--gold-light);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.8);
+}
+
+.map-cursor-tooltip.active { opacity: 1; }
+
+/* Region Cards Grid Sidebar */
+.region-cards-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    overflow-y: auto;
+    max-height: 100%;
+    padding-right: 6px;
+}
+
+.region-card {
+    position: relative;
+    background: rgba(20, 10, 26, 0.65);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    backdrop-filter: blur(14px);
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    cursor: pointer;
+}
+
+.region-card.unlocked { border-color: rgba(230, 198, 112, 0.35); }
+.region-card.unlocked:hover {
+    border-color: var(--gold-bright);
+    background: rgba(35, 18, 45, 0.8);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6), 0 0 25px var(--gold-glow);
+    transform: translateX(6px);
+}
+
+.region-card.locked { opacity: 0.5; border-color: rgba(255, 255, 255, 0.08); cursor: not-allowed; }
+
+.region-card-left { display: flex; align-items: center; gap: 16px; }
+
+.region-icon-box {
+    width: 48px; height: 48px; border-radius: 12px;
+    background: rgba(10, 5, 15, 0.6); border: 1px solid var(--glass-border);
+    display: flex; align-items: center; justify-content: center; font-size: 1.4rem;
+}
+
+.region-card.unlocked .region-icon-box { border-color: var(--gold-primary); }
+
+.region-info h3 { font-family: var(--font-title); font-size: 1.1rem; color: #fff; letter-spacing: 1.5px; margin-bottom: 4px; }
+.region-info p { font-size: 0.82rem; color: var(--text-muted); }
+
+.region-status-badge {
+    font-family: var(--font-title); font-size: 0.7rem; letter-spacing: 1px;
+    padding: 6px 14px; border-radius: 20px; text-transform: uppercase;
+}
+
+.badge-unlocked { background: rgba(16, 185, 129, 0.15); border: 1px solid var(--emerald-active); color: #6ee7b7; }
+.badge-locked { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.15); color: var(--text-dim); }
+
+
+/* ==========================================================================
+   KARNATAKA CINEMATIC VIDEO INTRO OVERLAY
+   ========================================================================== */
+
+/* Full-screen overlay — hidden by default */
+.video-overlay-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 9000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #000;
+
+    /* Hidden state */
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.55s ease, visibility 0.55s ease;
+}
+
+/* Visible state toggled by JS */
+.video-overlay-modal.is-visible {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+/* Cinematic letterbox bars (top & bottom) */
+.video-letterbox {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 0;
+    background: #000;
+    z-index: 2;
+    transition: height 0.6s cubic-bezier(0.77, 0, 0.18, 1);
+}
+.video-letterbox.top    { top: 0; }
+.video-letterbox.bottom { bottom: 0; }
+
+.video-overlay-modal.is-visible .video-letterbox {
+    height: 48px;  /* cinematic bars when playing */
+}
+
+/* The actual <video> element */
+.video-player {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;   /* fills the screen edge-to-edge */
+    z-index: 1;
+    background: #000;
+}
+
+/* ── Skip Intro Button ── */
+.skip-video-btn {
+    position: absolute;
+    top: 26px;
+    right: 28px;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    /* Glass pill style */
+    background: rgba(10, 5, 18, 0.72);
+    border: 1.5px solid rgba(230, 198, 112, 0.55);
+    border-radius: 30px;
+    padding: 10px 22px;
+    cursor: pointer;
+
+    /* Typography */
+    font-family: var(--font-title, 'Cinzel', serif);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: #e6c670;
+    text-transform: uppercase;
+
+    /* Backdrop blur */
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+
+    /* Entrance animation */
+    animation: skipBtnEntrance 0.8s 1.2s both;
+    transition: background 0.25s ease, border-color 0.25s ease,
+                box-shadow 0.25s ease, transform 0.2s ease;
+}
+
+@keyframes skipBtnEntrance {
+    from { opacity: 0; transform: translateX(30px); }
+    to   { opacity: 1; transform: translateX(0); }
+}
+
+.skip-video-btn:hover {
+    background: rgba(230, 198, 112, 0.18);
+    border-color: #ffd700;
+    box-shadow: 0 0 20px rgba(255, 215, 0, 0.35), 0 0 40px rgba(255, 215, 0, 0.15);
+    transform: scale(1.04);
+}
+
+.skip-video-btn:active { transform: scale(0.97); }
+
+.skip-icon {
+    font-size: 0.65rem;
+    letter-spacing: -2px;
+    color: #ffd700;
+}
+
+/* ── Bottom HUD Bar ── */
+.video-hud-bar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 10;
+    padding: 14px 28px 18px;
+    background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, transparent 100%);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    /* Entrance animation */
+    animation: hudSlideUp 0.7s 1s both;
+}
+
+@keyframes hudSlideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+.video-region-badge {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.hud-icon { font-size: 1.4rem; }
+
+.hud-title {
+    font-family: var(--font-title, 'Cinzel', serif);
+    font-size: 0.88rem;
+    letter-spacing: 3px;
+    color: #e6c670;
+    text-shadow: 0 0 12px rgba(230, 198, 112, 0.6);
+    text-transform: uppercase;
+}
+
+/* Video progress strip */
+.video-progress-wrap {
+    width: 100%;
+    height: 3px;
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.video-progress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #b88a28, #ffd700, #e6c670);
+    border-radius: 3px;
+    box-shadow: 0 0 8px rgba(255, 215, 0, 0.5);
+    transition: width 0.3s linear;
+}
+
+
+/* ==========================================================================
+   PUNJAB VIDEO OVERLAY — COLOUR VARIANT
+   Inherits all structural styles from .video-overlay-modal / .skip-video-btn.
+   Only accent colours differ (saffron-orange palette).
+   ========================================================================== */
+
+/* Punjab Skip button — saffron/orange accent */
+.skip-video-btn--punjab {
+    border-color: rgba(255, 153, 51, 0.6);
+    color: #ff9933;
+}
+
+.skip-video-btn--punjab .skip-icon {
+    color: #ffb347;
+}
+
+.skip-video-btn--punjab:hover {
+    background: rgba(255, 153, 51, 0.18);
+    border-color: #ffb347;
+    box-shadow: 0 0 20px rgba(255, 153, 51, 0.4), 0 0 40px rgba(255, 153, 51, 0.18);
+}
+
+/* Punjab HUD title — saffron text */
+.punjab-hud-title {
+    color: #ffb347;
+    text-shadow: 0 0 12px rgba(255, 153, 51, 0.6);
+}
+
+/* Punjab progress bar — saffron-to-orange gradient */
+.video-progress-bar--punjab {
+    background: linear-gradient(90deg, #c0392b, #ff9933, #ffb347);
+    box-shadow: 0 0 8px rgba(255, 153, 51, 0.6);
+}
+
+

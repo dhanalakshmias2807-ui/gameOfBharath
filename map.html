@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Game of Bharath - Interactive Political Map of Indian Subcontinent.">
+    <title>Game of Bharath | Political Realm Map</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@400;600;700;900&family=Philosopher:ital,wght@0,400;0,700;1,400&family=Noto+Serif+Devanagari:wght@400;600&display=swap" rel="stylesheet">
+
+    <!-- CSS Modules -->
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/map.css">
+</head>
+<body>
+
+    <div id="viewport-wrapper">
+        <!-- Ambient Vignette Glows -->
+        <div class="ambient-glow glow-1"></div>
+        <div class="ambient-glow glow-2"></div>
+
+        <!-- Canvas for Background Particle Drift -->
+        <canvas id="bg-canvas"></canvas>
+
+        <!-- Sacred Mandala Backdrop Motif -->
+        <svg class="mandala-backdrop" viewBox="0 0 500 500" fill="none">
+            <g stroke="#E6C670" stroke-width="0.75" opacity="0.85">
+                <circle cx="250" cy="250" r="230" stroke-dasharray="4 4"/>
+                <circle cx="250" cy="250" r="215"/>
+                <circle cx="250" cy="250" r="180"/>
+                <circle cx="250" cy="250" r="140" stroke-dasharray="8 4"/>
+                <circle cx="250" cy="250" r="90"/>
+                <circle cx="250" cy="250" r="40"/>
+                <path d="M250 20 L250 480 M20 250 L480 250 M87 87 L413 413 M87 413 L413 87"/>
+            </g>
+        </svg>
+
+        <!-- Dynamic Map Hover Tooltip -->
+        <div class="map-cursor-tooltip" id="mapTooltip">Select State</div>
+
+        <!-- Audio Atmosphere Toggle -->
+        <button class="audio-control" id="audioToggle" title="Toggle Sound">
+            <svg class="audio-icon" viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
+            <span id="audioStatusText">SOUND OFF</span>
+        </button>
+
+        <!-- Map Screen Layout -->
+        <div class="map-screen-wrapper">
+            <div class="map-screen-container">
+                <header class="map-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                    <div>
+                        <h2 class="map-header-title">THE POLITICAL REALMS OF BHARATH</h2>
+                        <p class="map-header-desc">Explore the ancient states. Active provinces glow with sacred golden energy.</p>
+                    </div>
+                    <div class="score-badge-hud" style="margin-bottom: 8px;">
+                        <span>👑 TOTAL WARRIOR SCORE:</span>
+                        <span class="score-value globalPlayerScore" id="mapGlobalScore">0</span>
+                        <span>PTS</span>
+                    </div>
+                </header>
+
+                <div class="map-body-layout">
+                    <!-- Stylized Vector Political Map of India -->
+                    <div class="map-visual-box">
+                        <svg class="india-vector-map" viewBox="0 0 650 750" fill="none">
+                            <defs>
+                                <linearGradient id="activeGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="rgba(255, 215, 0, 0.45)"/>
+                                    <stop offset="100%" stop-color="rgba(184, 138, 40, 0.3)"/>
+                                </linearGradient>
+                            </defs>
+
+                            <!-- Vector Paths for Indian States -->
+                            <path class="state-path disabled-state" data-name="Jammu & Kashmir & Ladakh" d="M 215 45 L 265 35 L 305 60 L 295 115 L 245 130 L 210 115 L 185 85 Z" />
+                            <path class="state-path disabled-state" data-name="Himachal Pradesh" d="M 245 130 L 285 125 L 300 155 L 265 175 L 240 160 Z" />
+
+                            <!-- PUNJAB (Active Unlocked State) -->
+                            <path class="state-path active-state" id="svg-punjab" data-name="Punjab - Active Realm" d="M 195 135 L 240 130 L 255 165 L 235 190 L 190 180 Z" />
+
+                            <path class="state-path disabled-state" data-name="Uttarakhand" d="M 285 130 L 325 150 L 305 185 L 270 170 Z" />
+                            <path class="state-path disabled-state" data-name="Haryana & Delhi" d="M 215 185 L 260 175 L 265 210 L 220 220 Z" />
+                            <path class="state-path disabled-state" data-name="Rajasthan" d="M 115 195 L 210 200 L 225 295 L 175 325 L 105 280 Z" />
+                            <path class="state-path disabled-state" data-name="Gujarat" d="M 85 305 L 165 320 L 175 390 L 125 410 L 75 365 Z" />
+                            <path class="state-path disabled-state" data-name="Uttar Pradesh" d="M 265 180 L 375 205 L 385 270 L 275 275 Z" />
+                            <path class="state-path disabled-state" data-name="Madhya Pradesh" d="M 180 310 L 335 295 L 345 390 L 235 410 Z" />
+                            <path class="state-path disabled-state" data-name="Bihar" d="M 385 220 L 455 225 L 450 280 L 385 270 Z" />
+                            <path class="state-path disabled-state" data-name="Jharkhand" d="M 385 280 L 450 280 L 440 335 L 375 330 Z" />
+                            <path class="state-path disabled-state" data-name="West Bengal" d="M 450 240 L 485 240 L 460 360 L 430 350 Z" />
+                            <path class="state-path disabled-state" data-name="Chhattisgarh" d="M 320 340 L 375 330 L 360 440 L 315 415 Z" />
+                            <path class="state-path disabled-state" data-name="Odisha" d="M 375 340 L 445 355 L 415 440 L 355 420 Z" />
+                            <path class="state-path disabled-state" data-name="Maharashtra" d="M 165 395 L 295 390 L 290 470 L 160 450 Z" />
+                            <path class="state-path disabled-state" data-name="Goa" d="M 175 480 L 195 480 L 190 500 L 175 495 Z" />
+
+                            <!-- KARNATAKA (Active Unlocked State) -->
+                            <path class="state-path active-state" id="svg-karnataka" data-name="Karnataka - Active Realm" d="M 195 480 L 270 465 L 285 555 L 235 605 L 190 560 L 180 505 Z" />
+
+                            <path class="state-path disabled-state" data-name="Telangana" d="M 285 435 L 350 435 L 335 495 L 280 475 Z" />
+                            <path class="state-path disabled-state" data-name="Andhra Pradesh" d="M 285 485 L 375 470 L 335 585 L 275 550 Z" />
+                            <path class="state-path disabled-state" data-name="Kerala" d="M 215 585 L 245 580 L 255 660 L 230 675 Z" />
+                            <path class="state-path disabled-state" data-name="Tamil Nadu" d="M 245 575 L 305 565 L 315 670 L 250 675 Z" />
+                            <path class="state-path disabled-state" data-name="North-East States" d="M 495 210 L 595 190 L 610 260 L 490 280 Z" />
+                        </svg>
+
+                        <!-- Glowing Active State Pulsing Pins -->
+                        <div class="active-state-marker" style="top: 22%; left: 34%;" id="pinPunjabMarker">
+                            <div class="marker-pulse-ring">⚔️</div>
+                            <span class="marker-label">PUNJAB</span>
+                        </div>
+
+                        <div class="active-state-marker" style="top: 72%; left: 37%;" id="pinKarnatakaMarker">
+                            <div class="marker-pulse-ring">🏰</div>
+                            <span class="marker-label">KARNATAKA</span>
+                        </div>
+                    </div>
+
+                    <!-- Region Cards Selection Sidebar -->
+                    <div class="region-cards-grid">
+                        <div class="region-card unlocked" id="cardKarnataka">
+                            <div class="region-card-left">
+                                <div class="region-icon-box">🏰</div>
+                                <div class="region-info">
+                                    <h3>KARNATAKA</h3>
+                                    <p>Vijayanagara & Hoysala Realm</p>
+                                </div>
+                            </div>
+                            <span class="region-status-badge badge-unlocked">ACTIVE STATE</span>
+                        </div>
+
+                        <div class="region-card unlocked" id="cardPunjab">
+                            <div class="region-card-left">
+                                <div class="region-icon-box">🌾</div>
+                                <div class="region-info">
+                                    <h3>PUNJAB</h3>
+                                    <p>Vedic Rivers & Warrior Heritage</p>
+                                </div>
+                            </div>
+                            <span class="region-status-badge badge-unlocked">ACTIVE STATE</span>
+                        </div>
+
+                        <div class="region-card locked">
+                            <div class="region-card-left">
+                                <div class="region-icon-box">🔒</div>
+                                <div class="region-info">
+                                    <h3>RAJASTHAN</h3>
+                                    <p>Fortresses of Rajput Valor</p>
+                                </div>
+                            </div>
+                            <span class="region-status-badge badge-locked">SEALED</span>
+                        </div>
+
+                        <div class="region-card locked">
+                            <div class="region-card-left">
+                                <div class="region-icon-box">🔒</div>
+                                <div class="region-info">
+                                    <h3>MAHARASHTRA</h3>
+                                    <p>Maratha Hill Forts & Ajanta</p>
+                                </div>
+                            </div>
+                            <span class="region-status-badge badge-locked">SEALED</span>
+                        </div>
+
+                        <div class="region-card locked">
+                            <div class="region-card-left">
+                                <div class="region-icon-box">🔒</div>
+                                <div class="region-info">
+                                    <h3>TAMIL NADU</h3>
+                                    <p>Chola Dynasties & Maritime Temples</p>
+                                </div>
+                            </div>
+                            <span class="region-status-badge badge-locked">SEALED</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════
+         KARNATAKA VIDEO INTRO OVERLAY MODAL
+    ═══════════════════════════════════════════════════════════ -->
+    <div id="videoOverlayModal" class="video-overlay-modal" aria-modal="true" role="dialog" aria-label="Karnataka Introduction Video">
+        <!-- Cinematic letterbox bars -->
+        <div class="video-letterbox top"></div>
+        <div class="video-letterbox bottom"></div>
+
+        <!-- Video Player -->
+        <video
+            id="karnatakaIntroVideo"
+            class="video-player"
+            src="kar.mp4"
+            preload="auto"
+            playsinline
+        ></video>
+
+        <!-- Skip Button -->
+        <button id="skipVideoBtn" class="skip-video-btn" title="Skip Intro">
+            <span class="skip-icon">&#9654;&#9654;</span> SKIP INTRO
+        </button>
+
+        <!-- Bottom HUD bar -->
+        <div class="video-hud-bar">
+            <div class="video-region-badge">
+                <span class="hud-icon">🏰</span>
+                <span class="hud-title">KARNATAKA &mdash; VIJAYANAGARA REALM</span>
+            </div>
+            <div class="video-progress-wrap">
+                <div class="video-progress-bar" id="videoProgressBar"></div>
+            </div>
+        </div>
+    </div><!-- /#karnataka-video-overlay-modal -->
+
+    <!-- ═══════════════════════════════════════════════════════════
+         PUNJAB VIDEO INTRO OVERLAY MODAL
+    ═══════════════════════════════════════════════════════════ -->
+    <div id="punjabVideoOverlayModal" class="video-overlay-modal punjab-overlay" aria-modal="true" role="dialog" aria-label="Punjab Introduction Video">
+        <!-- Cinematic letterbox bars -->
+        <div class="video-letterbox top"></div>
+        <div class="video-letterbox bottom"></div>
+
+        <!-- Video Player -->
+        <video
+            id="punjabIntroVideo"
+            class="video-player"
+            src="pun.mp4"
+            preload="auto"
+            playsinline
+        ></video>
+
+        <!-- Skip Button -->
+        <button id="skipPunjabVideoBtn" class="skip-video-btn skip-video-btn--punjab" title="Skip Intro">
+            <span class="skip-icon">&#9654;&#9654;</span> SKIP INTRO
+        </button>
+
+        <!-- Bottom HUD bar -->
+        <div class="video-hud-bar">
+            <div class="video-region-badge">
+                <span class="hud-icon">🌾</span>
+                <span class="hud-title punjab-hud-title">PUNJAB &mdash; VEDIC RIVERS REALM</span>
+            </div>
+            <div class="video-progress-wrap">
+                <div class="video-progress-bar video-progress-bar--punjab" id="punjabVideoProgressBar"></div>
+            </div>
+        </div>
+    </div><!-- /#punjab-video-overlay-modal -->
+
+    </div><!-- /#viewport-wrapper -->
+
+    <!-- JavaScript Modules -->
+    <script src="js/audio.js"></script>
+    <script src="js/background.js"></script>
+    <script src="js/map.js"></script>
+</body>
+</html>

@@ -4,6 +4,8 @@
 
 Built for the **Smart India Hackathon (SIH)** under the **Toys & Games** theme.
 
+### ▶️ [Play it online: dhanalakshmias2807-ui.github.io/gameOfBharath](https://dhanalakshmias2807-ui.github.io/gameOfBharath/)
+
 Game of Bharath turns India's indigenous board games into an interactive digital experience. Players explore a map of India, unlock states, and play the traditional games of each region. Along the way they learn about the culture and the real materials these games were played with.
 
 ---
